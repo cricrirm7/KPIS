@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Diaria de Cuidadores</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- html2pdf.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .checklist-card { 
+            border-radius: 12px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+            margin-bottom: 1.5rem; 
+            background: #fff; 
+            border: 1px solid #e5e7eb;
+            page-break-inside: avoid; 
+        }
+
+        .card-header { font-weight: bold; border-top-left-radius: 12px !important; border-top-right-radius: 12px !important; }
+        .bg-morning { background-color: #e0f7fa; color: #006064; border-bottom: 1px solid #b2ebf2;}
+        .bg-afternoon { background-color: #fff8e1; color: #ff8f00; border-bottom: 1px solid #ffecb3;}
+        .bg-night { background-color: #eceff1; color: #37474f; border-bottom: 1px solid #cfd8dc;}
+        
+        .task-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .task-row:last-child { border-bottom: none; }
+        .task-text { flex: 1; padding-right: 15px; font-size: 0.95rem; }
+        
+        .btn-group-toggle .btn { border-radius: 20px; margin-left: 5px; width: 60px; font-weight: bold; }
+        .btn-outline-success.active { background-color: #28a745; color: white; border-color: #28a745; }
+        .btn-outline-danger.active { background-color: #dc3545; color: white; border-color: #dc3545; }
+
+        .form-control { border: 1px solid #ced4da; background-color: #fff; }
+
+        /* Estilo para el Score */
+        .score-badge {
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+        .score-success { background: #dcfce7; border-color: #22c55e; color: #166534; }
+        .score-warning { background: #fef08a; border-color: #eab308; color: #854d0e; }
+        .score-danger { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+        @media print { 
+            body { background-color: white; }
+            .main-container { box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+    <div class="main-container" id="documentToPrint">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="color: #2c3e50;">Reporte de Turno: Cuidadores</h2>
+            <p class="text-muted">Registro de cumplimiento y tareas del día</p>
+        </div>
+
+        <!-- Metadatos -->
+        <div class="row mb-3">
+            <div class="col-md-4 mb-2">
+                <label class="form-label fw-bold">Casa / Instalación:</label>
+                <input type="text" class="form-control" id="casaInput" placeholder="Ej. Casa Girasoles">
+            </div>
+            <div class="col-md-4 mb-2">
+                <label class="form-label fw-bold">Fecha:</label>
+                <input type="date" class="form-control" id="fechaHoy">
+            </div>
+            <div class="col-md-4 mb-2">
+                <label class="form-label fw-bold">Supervisor:</label>
+                <input type="text" class="form-control" placeholder="Nombre de quien revisa">
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-md-6 mb-2">
+                <label class="form-label fw-bold">Cuidador 1 (Cocina y Cuidado):</label>
+                <input type="text" class="form-control" placeholder="Nombre del Cuidador 1">
+            </div>
+            <div class="col-md-6 mb-2">
+                <label class="form-label fw-bold">Cuidador 2 (Limpieza y Cuidado):</label>
+                <input type="text" class="form-control" placeholder="Nombre del Cuidador 2">
+            </div>
+        </div>
+
+        <!-- MAÑANA (Peso: 2 puntos cada una) -->
+        <div class="card checklist-card">
+            <div class="card-header bg-morning">
+                <h5 class="mb-0">☀️ Rutina de Mañana (7:00 am - 11:00 am) <span class="badge bg-secondary float-end">Prioridad Alta</span></h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-secondary mt-2 mb-3 border-bottom pb-1">Compartido (Ambos Cuidadores)</h6>
+                <div class="task-row" data-weight="2">
+                    <div class="task-text">Aseo y Grooming: Los 6 residentes están bañados, vestidos y arreglados antes de las 9:00 am.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+                <div class="task-row" data-weight="2">
+                    <div class="task-text">Medicación (MAR): Se administró medicina y se firmó el MAR inmediatamente, sin blancos.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+                <div class="task-row" data-weight="2">
+                    <div class="task-text">Preparación 11am: Todos los residentes están listos en áreas comunes para recibir visitas.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+
+                <h6 class="text-secondary mt-4 mb-3 border-bottom pb-1">Cuidador 1 (Cocina)</h6>
+                <div class="task-row" data-weight="2">
+                    <div class="task-text">Desayuno servido entre 9:00 am y 10:00 am respetando el menú establecido.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+
+                <h6 class="text-secondary mt-4 mb-3 border-bottom pb-1">Cuidador 2 (Limpieza)</h6>
+                <div class="task-row" data-weight="2">
+                    <div class="task-text">Áreas comunes (sala/comedor) limpias y presentables para las visitas de las 11:00 am.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEDIODÍA / TARDE (Peso: 1 punto cada una) -->
+        <div class="card checklist-card">
+            <div class="card-header bg-afternoon">
+                <h5 class="mb-0">🌤️ Mediodía y Tarde (11:00 am - 5:00 pm)</h5>
+            </div>
+            <div class="card-body">
+                <div class="task-row" data-weight="1">
+                    <div class="task-text">Cuidador 1: Almuerzo preparado y servido a tiempo según el menú.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+                <div class="task-row" data-weight="1">
+                    <div class="task-text">Cuidador 2: Lavandería del día completada y baños desinfectados.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOCHE / CIERRE (Peso: 1 punto cada una) -->
+        <div class="card checklist-card">
+            <div class="card-header bg-night">
+                <h5 class="mb-0">🌙 Cierre de Turno (Preparación para el día)</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-secondary mt-2 mb-3 border-bottom pb-1">Compartido (Ambos Cuidadores)</h6>
+                <div class="task-row" data-weight="1">
+                    <div class="task-text">Rutina Noche: 6 residentes empijamados, cómodos y seguros en habitaciones.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+                <div class="task-row" data-weight="1">
+                    <div class="task-text">Medicación (MAR): Medicina nocturna administrada y MAR firmado.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+
+                <h6 class="text-secondary mt-4 mb-3 border-bottom pb-1">Cuidador 1 (Cocina)</h6>
+                <div class="task-row" data-weight="1">
+                    <div class="task-text">Cena completada a tiempo, cocina totalmente limpia y alimentos guardados.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+
+                <h6 class="text-secondary mt-4 mb-3 border-bottom pb-1">Cuidador 2 (Limpieza)</h6>
+                <div class="task-row" data-weight="1">
+                    <div class="task-text">Áreas comunes listas para mañana. Basura sacada y ninguna ropa húmeda en lavadora.</div>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-success" onclick="toggleBtn(this, 'yes')">Sí</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="toggleBtn(this, 'no')">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMENTARIOS Y MEJORAS -->
+        <div class="card checklist-card mb-4">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">📝 Comentarios e Incidentes</h5>
+                <p class="text-muted small mb-2">Anota cualquier novedad, falta de insumos, o cambio en la salud de un residente.</p>
+                <!-- Modificado: Asegurar que los textareas tengan overflow oculto dinámico -->
+                <textarea class="form-control mb-4" rows="3" placeholder="Escribe los comentarios aquí..."></textarea>
+
+                <h5 class="card-title fw-bold border-top pt-3">📈 Puntos de Mejora</h5>
+                <p class="text-muted small mb-2">¿Qué áreas de oportunidad o correcciones deben aplicar los cuidadores según lo observado hoy?</p>
+                <textarea class="form-control" rows="3" placeholder="Ej. El cuidador 1 necesita servir el desayuno más puntual..."></textarea>
+            </div>
+        </div>
+
+        <!-- INDICADOR DE CUMPLIMIENTO -->
+        <div class="text-center score-badge mt-4" id="scoreContainer">
+            <h3 class="mb-0 fw-bold">Cumplimiento Total: <span id="scoreSpan">0%</span></h3>
+            <small class="text-muted" id="scoreText">Marca las tareas para calcular. (La mañana tiene mayor peso).</small>
+        </div>
+
+    </div>
+
+    <!-- BOTÓN DESCARGAR -->
+    <div class="text-center py-4" id="action-bar">
+        <button class="btn btn-primary btn-lg shadow px-5 py-3 rounded-pill fw-bold" onclick="exportPDF()">
+            📄 Descargar Reporte en PDF
+        </button>
+    </div>
+
+</div>
+
+<script>
+    // Fecha automática de hoy
+    document.getElementById('fechaHoy').valueAsDate = new Date();
+
+    // Lógica para calcular el puntaje
+    function calcularPuntaje() {
+        let maxPuntos = 0;
+        let puntosObtenidos = 0;
+
+        document.querySelectorAll('.task-row').forEach(row => {
+            let peso = parseInt(row.getAttribute('data-weight')) || 1;
+            maxPuntos += peso;
+
+            let btnYes = row.querySelector('.btn-outline-success');
+            if (btnYes && btnYes.classList.contains('active')) {
+                puntosObtenidos += peso;
+            }
+        });
+
+        let porcentaje = maxPuntos === 0 ? 0 : Math.round((puntosObtenidos / maxPuntos) * 100);
+        
+        let scoreSpan = document.getElementById('scoreSpan');
+        let scoreContainer = document.getElementById('scoreContainer');
+        let scoreText = document.getElementById('scoreText');
+        
+        scoreSpan.innerText = porcentaje + '%';
+
+        scoreContainer.className = 'text-center score-badge mt-4'; 
+        if (porcentaje === 100) {
+            scoreContainer.classList.add('score-success');
+            scoreText.innerText = "¡Excelente turno! Todas las tareas críticas cumplidas.";
+        } else if (porcentaje >= 75) {
+            scoreContainer.classList.add('score-warning');
+            scoreText.innerText = "Turno aceptable, pero hay áreas de mejora.";
+        } else if (porcentaje > 0) {
+            scoreContainer.classList.add('score-danger');
+            scoreText.innerText = "Alerta: Faltaron demasiadas tareas críticas.";
+        } else {
+            scoreText.innerText = "Marca las tareas para calcular. (La mañana tiene mayor peso).";
+        }
+    }
+
+    // Lógica para botones de Sí / No
+    function toggleBtn(btn, type) {
+        const group = btn.parentElement;
+        const btnYes = group.querySelector('.btn-outline-success');
+        const btnNo = group.querySelector('.btn-outline-danger');
+
+        btnYes.classList.remove('active');
+        btnNo.classList.remove('active');
+
+        if(type === 'yes') {
+            btnYes.classList.add('active');
+        } else {
+            btnNo.classList.add('active');
+        }
+
+        calcularPuntaje();
+    }
+
+    // Lógica robusta para exportar el PDF con FIX para textareas
+    function exportPDF() {
+        window.scrollTo(0, 0);
+
+        const element = document.getElementById('documentToPrint');
+        const actionBar = document.getElementById('action-bar');
+        
+        actionBar.style.display = 'none';
+
+        // --- INICIO DEL WORKAROUND PARA TEXTAREAS ---
+        // La librería html2canvas tiene un bug conocido donde corta el texto de los <textarea>.
+        // Solución: Convertirlos temporalmente en <div> just antes de generar el PDF.
+        const textareas = element.querySelectorAll('textarea');
+        const replacements = [];
+        
+        textareas.forEach(tx => {
+            const div = document.createElement('div');
+            div.className = tx.className; // Mantener el diseño (borde y padding)
+            div.style.minHeight = Math.max(tx.offsetHeight, 80) + 'px'; 
+            div.style.height = 'auto'; 
+            div.style.whiteSpace = 'pre-wrap'; // Fundamental para respetar saltos de línea
+            div.style.wordWrap = 'break-word'; // Fundamental para evitar que se corte horizontalmente
+            
+            // Si el usuario escribió algo, ponerlo. Si no, poner el placeholder en gris.
+            if (tx.value.trim() !== '') {
+                div.innerText = tx.value;
+            } else {
+                div.innerText = tx.placeholder;
+                div.style.color = '#6c757d'; 
+            }
+            
+            // Reemplazar visualmente
+            tx.parentNode.insertBefore(div, tx);
+            tx.style.display = 'none';
+            replacements.push({ tx: tx, div: div });
+        });
+        // --- FIN DEL WORKAROUND ---
+
+        const nombreCasa = document.getElementById('casaInput').value.trim().replace(/ /g, '_') || 'Casa';
+        const fecha = document.getElementById('fechaHoy').value;
+
+        const opt = {
+            margin:       0.4,
+            filename:     `Reporte_Cuidadores_${nombreCasa}_${fecha}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, scrollY: 0, useCORS: true },
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' },
+            pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] } 
+        };
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            actionBar.style.display = 'block';
+            
+            // --- REVERTIR EL WORKAROUND ---
+            // Volver a mostrar los <textarea> originales para seguir editando si se desea.
+            replacements.forEach(item => {
+                item.tx.style.display = '';
+                item.div.remove();
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
